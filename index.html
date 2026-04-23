@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relógio Anime - Fundo Dinâmico</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+      position: relative;
+      overflow: hidden;
+      transition: background 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Camada de gradiente animado */
+    .animated-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460, #e94560);
+      background-size: 400% 400%;
+      animation: gradientShift 12s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Partículas flutuantes estilo anime */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      background: radial-gradient(circle, rgba(255,255,255,0.8), rgba(255,255,255,0));
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatParticle linear infinite;
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.3;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-20vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Estrelas cadentes */
+    .shooting-star {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 2px;
+      height: 2px;
+      background: linear-gradient(45deg, #fff, rgba(255,255,255,0));
+      opacity: 0;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes shootStar {
+      0% {
+        transform: translateX(0) translateY(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-200px) translateY(200px);
+        opacity: 0;
+      }
+    }
+
+    /* Container principal */
+    .clock-container {
+      text-align: center;
+      padding: 40px 50px;
+      border-radius: 35px;
+      background: rgba(10, 10, 20, 0.4);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 0 30px rgba(0, 255, 255, 0.3);
+      transition: all 0.3s ease;
+      animation: floatBox 3s ease-in-out infinite;
+    }
+
+    @keyframes floatBox {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .clock-container:hover {
+      backdrop-filter: blur(25px) saturate(200%);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.2) inset, 0 0 40px rgba(0, 255, 255, 0.5);
+      transform: scale(1.02);
+    }
+
+    /* Estilo do tempo */
+    .time {
+      font-size: 65px;
+      font-weight: 800;
+      font-family: 'Courier New', 'SF Mono', monospace;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #fff, #00ffff, #ff00ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+      margin-bottom: 15px;
+      transition: all 0.3s;
+    }
+
+    /* Data estilizada */
+    .date {
+      font-size: 20px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      letter-spacing: 1px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 20px;
+      border-radius: 50px;
+      display: inline-block;
+      backdrop-filter: blur(5px);
+    }
+
+    /* Selo anime */
+    .anime-badge {
+      margin-top: 20px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .anime-badge span {
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffff, transparent);
+    }
+
+    /* Responsividade */
+    @media (max-width: 600px) {
+      .clock-container {
+        padding: 25px 35px;
+        margin: 20px;
+      }
+      
+      .time {
+        font-size: 42px;
+        letter-spacing: 3px;
+      }
+      
+      .date {
+        font-size: 16px;
+        padding: 6px 16px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .time {
+        font-size: 32px;
+        letter-spacing: 2px;
+      }
+      
+      .date {
+        font-size: 14px;
+      }
+    }
+
+    /* Botão de controle de cor */
+    .color-control {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+
+    .color-btn {
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50px;
+      padding: 10px 20px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-btn:hover {
+      background: rgba(0, 0, 0, 0.9);
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+    }
+
+    .color-preview {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Fundo animado com gradiente -->
+  <div class="animated-bg" id="animatedBg"></div>
+  
+  <!-- Partículas dinâmicas -->
+  <div class="particles" id="particles"></div>
+  
+  <!-- Estrelas cadentes -->
+  <div id="shootingStars"></div>
+
+  <!-- Relógio principal -->
+  <div class="clock-container">
+    <div class="time" id="time">00:00:00</div>
+    <div class="date" id="date"></div>
+    <div class="anime-badge">
+      <span></span>
+      ✧ 時を超えて ✧
+      <span></span>
+    </div>
+  </div>
+
+  <!-- Botão de controle de cores -->
+  <div class="color-control">
+    <div class="color-btn" id="colorToggleBtn">
+      <div class="color-preview"></div>
+      🎨 Mudar Tema
+    </div>
+  </div>
+
+  <script>
+    // ========== RELÓGIO PRINCIPAL ==========
+    function atualizarRelogio() {
+      const agora = new Date();
+
+      const horas = String(agora.getHours()).padStart(2, '0');
+      const minutos = String(agora.getMinutes()).padStart(2, '0');
+      const segundos = String(agora.getSeconds()).padStart(2, '0');
+
+      document.getElementById('time').textContent = `${horas}:${minutos}:${segundos}`;
+
+      // Formatação da data com dia da semana em português
+      const opcoes = { 
+        weekday: 'long', 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      };
+      let dataFormatada = agora.toLocaleDateString('pt-BR', opcoes);
+      // Capitalizar primeira letra do dia da semana
+      dataFormatada = dataFormatada.charAt(0).toUpperCase() + dataFormatada.slice(1);
+      
+      document.getElementById('date').textContent = dataFormatada;
+    }
+
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // ========== FUNDO DINÂMICO COM CORES QUE MUDAM ==========
+    // Temas predefinidos para o gradiente animado
+    const temas = [
+      { name: 'Neon Sakura', gradient: 'linear-gradient(135deg, #FF6B6B, #FF8E53, #FF4757, #C41E3A)', speed: 10 },
+      { name: 'Anime Night', gradient: 'linear-gradient(135deg, #1a1a2e, #16213e, #0f3460, #533483)', speed: 12 },
+      { name: 'Mágico Cósmico', gradient: 'linear-gradient(135deg, #2D3561, #C5A3FF, #FF6B9E, #00D2FF)', speed: 14 },
+      { name: 'Estrela Cadente', gradient: 'linear-gradient(135deg, #0F2027, #203A43, #2C5364, #B2FEFA)', speed: 11 },
+      { name: 'Amanhecer Otaku', gradient: 'linear-gradient(135deg, #FFB347, #FF6B9D, #FF2E63, #6A0572)', speed: 13 },
+      { name: 'Cyberpunk 2077', gradient: 'linear-gradient(135deg, #F53844, #42378F, #FFD166, #00F5FF)', speed: 9 },
+      { name: 'Floresta Mística', gradient: 'linear-gradient(135deg, #11998E, #38EF7D, #00B4DB, #0083B0)', speed: 15 }
+    ];
+
+    let temaAtual = 0;
+    const animatedBg = document.getElementById('animatedBg');
+
+    function aplicarTema(index) {
+      const tema = temas[index % temas.length];
+      animatedBg.style.background = tema.gradient;
+      animatedBg.style.backgroundSize = '400% 400%';
+      
+      // Criar um efeito de transição suave nas cores dos elementos
+      const timeElement = document.getElementById('time');
+      const clockContainer = document.querySelector('.clock-container');
+      
+      // Adicionar efeito de brillho temporário
+      clockContainer.style.transition = 'all 0.5s';
+      clockContainer.style.transform = 'scale(1.05)';
+      setTimeout(() => {
+        clockContainer.style.transform = '';
+      }, 300);
+      
+      // Atualizar preview do botão com a primeira cor do tema
+      const corPreview = document.querySelector('.color-preview');
+      const primeirasCores = tema.gradient.match(/#[A-Fa-f0-9]{6}/g);
+      if (primeirasCores && primeirasCores[0]) {
+        corPreview.style.background = primeirasCores[0];
+      } else {
+        corPreview.style.background = 'linear-gradient(135deg, #FF6B6B, #4ECDC4)';
+      }
+      
+      // Mostrar nome do tema no console com efeito visual
+      console.log(`🎨 Tema aplicado: ${tema.name}`);
+    }
+
+    // Botão para mudar tema
+    const toggleBtn = document.getElementById('colorToggleBtn');
+    toggleBtn.addEventListener('click', () => {
+      temaAtual++;
+      aplicarTema(temaAtual);
+      
+      // Feedback visual no botão
+      toggleBtn.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        toggleBtn.style.transform = '';
+      }, 150);
+    });
+
+    // Iniciar com tema aleatório
+    temaAtual = Math.floor(Math.random() * temas.length);
+    aplicarTema(temaAtual);
+
+    // ========== SISTEMA DE PARTÍCULAS ESTILO ANIME ==========
+    function criarParticulas() {
+      const container = document.getElementById('particles');
+      container.innerHTML = '';
+      
+      const numParticulas = 40;
+      
+      for (let i = 0; i < numParticulas; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Tamanhos aleatórios
+        const size = Math.random() * 6 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // Posição horizontal aleatória
+        particle.style.left = `${Math.random() * 100}%`;
+        
+        // Duração da animação (velocidade)
+        const duration = Math.random() * 8 + 5;
+        particle.style.animationDuration = `${duration}s`;
+        
+        // Delay aleatório
+        particle.style.animationDelay = `${Math.random() * 10}s`;
+        
+        // Cores variadas baseadas no tema atual
+        const cores = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF8E53', '#C5A3FF', '#00F5FF'];
+        const corAleatoria = cores[Math.floor(Math.random() * cores.length)];
+        particle.style.background = `radial-gradient(circle, ${corAleatoria}, rgba(255,255,255,0))`;
+        
+        container.appendChild(particle);
+      }
+    }
+    
+    // Recriar partículas quando a tela for redimensionada
+    window.addEventListener('resize', () => {
+      criarParticulas();
+    });
+    
+    criarParticulas();
+
+    // ========== ESTRELAS CADENTES DINÂMICAS ==========
+    function criarEstrelaCadente() {
+      const starContainer = document.getElementById('shootingStars');
+      const star = document.createElement('div');
+      star.classList.add('shooting-star');
+      
+      // Posição inicial aleatória
+      const startX = Math.random() * window.innerWidth;
+      const startY = Math.random() * window.innerHeight * 0.5;
+      star.style.left = `${startX}px`;
+      star.style.top = `${startY}px`;
+      
+      // Tamanho aleatório
+      const size = Math.random() * 3 + 1;
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      
+      // Duração da animação
+      const duration = Math.random() * 2 + 1.5;
+      star.style.animation = `shootStar ${duration}s linear forwards`;
+      
+      starContainer.appendChild(star);
+      
+      // Remover após animação
+      setTimeout(() => {
+        if (star && star.parentNode) {
+          star.remove();
+        }
+      }, duration * 1000);
+    }
+    
+    // Criar estrelas cadentes em intervalos aleatórios
+    function scheduleShootingStar() {
+      const delay = Math.random() * 8000 + 2000; // Entre 2 e 10 segundos
+      setTimeout(() => {
+        criarEstrelaCadente();
+        scheduleShootingStar();
+      }, delay);
+    }
+    
+    scheduleShootingStar();
+    
+    // Criar algumas estrelas iniciais
+    for (let i = 0; i < 3; i++) {
+      setTimeout(() => criarEstrelaCadente(), i * 1500);
+    }
+
+    // ========== EFEITO DE ONDA NO RELÓGIO A CADA SEGUNDO ==========
+    let lastSecond = -1;
+    setInterval(() => {
+      const agora = new Date();
+      const currentSecond = agora.getSeconds();
+      
+      if (currentSecond !== lastSecond) {
+        lastSecond = currentSecond;
+        const timeElement = document.getElementById('time');
+        const clockContainer = document.querySelector('.clock-container');
+        
+        // Pequeno efeito de pulsação a cada segundo
+        timeElement.style.transform = 'scale(1.05)';
+        timeElement.style.textShadow = '0 0 25px #00ffff, 0 0 40px #ff00ff';
+        
+        clockContainer.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.2) inset, 0 0 45px rgba(0, 255, 255, 0.6)';
+        
+        setTimeout(() => {
+          timeElement.style.transform = 'scale(1)';
+          timeElement.style.textShadow = '0 0 20px rgba(0, 255, 255, 0.5)';
+          clockContainer.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 0 30px rgba(0, 255, 255, 0.3)';
+        }, 150);
+      }
+    }, 100);
+
+    // ========== ATUALIZAR CORES DAS PARTÍCULAS QUANDO O TEMA MUDAR ==========
+    function atualizarCoresParticulas() {
+      const particles = document.querySelectorAll('.particle');
+      const cores = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF8E53', '#C5A3FF', '#00F5FF', '#FF4757', '#00D2FF'];
+      
+      particles.forEach(particle => {
+        const novaCor = cores[Math.floor(Math.random() * cores.length)];
+        particle.style.background = `radial-gradient(circle, ${novaCor}, rgba(255,255,255,0))`;
+      });
+    }
+    
+    // Atualizar cores das partículas a cada troca de tema
+    const observer = new MutationObserver(() => {
+      atualizarCoresParticulas();
+    });
+    
+    observer.observe(animatedBg, { attributes: true, attributeFilter: ['style'] });
+    
+    // Atualizar também a cada 10 segundos para brilho dinâmico
+    setInterval(() => {
+      if (Math.random() > 0.7) {
+        atualizarCoresParticulas();
+      }
+    }, 10000);
+    
+    // ========== ANIMAÇÃO DE ENTRADA ==========
+    window.addEventListener('load', () => {
+      const container = document.querySelector('.clock-container');
+      container.style.opacity = '0';
+      container.style.transform = 'translateY(30px)';
+      
+      setTimeout(() => {
+        container.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+        container.style.opacity = '1';
+        container.style.transform = 'translateY(0)';
+      }, 100);
+    });
+    
+    // ========== INFO NO CONSOLE (ESTILO ANIME) ==========
+    console.log('%c✨ Relógio Anime Ativado! ✨', 'color: #ff6b6b; font-size: 16px; font-weight: bold;');
+    console.log('%c🎨 Clique no botão "Mudar Tema" para mudar as cores do fundo!', 'color: #4ecdc4; font-size: 12px;');
+    console.log('%c⭐ Estrelas cadentes e partículas flutuantes ativadas', 'color: #ffe66d; font-size: 12px;');
+  </script>
+</body>
+</html>
